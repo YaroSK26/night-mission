@@ -1,0 +1,17 @@
+# Godot generated files
+.godot/
+.import/
+export.cfg
+export_credentials.cfg
+
+# Local notes, temporary checks and workspace archives
+.env
+.env.*
+/.local/
+/.gd-parse-check-*/
+
+# Build output
+/android/
+/windows/
+/linux/
+/macOS/

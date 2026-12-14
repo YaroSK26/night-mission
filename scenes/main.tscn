@@ -1,0 +1,125 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/snowfall.gd" id="2_snowfall"]
+[ext_resource type="Texture2D" path="res://assets/textures/snow/snow_02_diff_2k.jpg" id="3_snow_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/snow/snow_02_nor_gl_2k.png" id="4_snow_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/snow/snow_02_rough_2k.png" id="5_snow_roughness"]
+[ext_resource type="Script" path="res://scripts/world_dressing.gd" id="8_world_dressing"]
+[ext_resource type="PackedScene" path="res://assets/models/polyhaven/vintage_flashlight/vintage_flashlight.gltf" id="9_flashlight_model"]
+[ext_resource type="Script" path="res://scripts/house_interactions.gd" id="10_house_interactions"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+albedo_color = Color(0.96, 0.98, 1, 1)
+albedo_texture = ExtResource("3_snow_albedo")
+roughness = 0.9
+roughness_texture = ExtResource("5_snow_roughness")
+normal_enabled = true
+normal_scale = 0.75
+normal_texture = ExtResource("4_snow_normal")
+uv1_scale = Vector3(10, 10, 10)
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+size = Vector3(40, 1, 40)
+material = SubResource("StandardMaterial3D_ground")
+
+[sub_resource type="Environment" id="Environment_night"]
+background_mode = 1
+background_color = Color(0.012, 0.018, 0.035, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.035, 0.05, 0.09, 1)
+ambient_light_energy = 0.1
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.15, 0.18, 0.23, 1)
+fog_density = 0.07
+volumetric_fog_enabled = true
+volumetric_fog_temporal_reprojection = false
+volumetric_fog_density = 0.05
+
+[sub_resource type="StandardMaterial3D" id="SnowMaterial"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.9, 1, 0.95)
+transparency = 1
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="SnowQuad"]
+size = Vector2(0.08, 0.08)
+material = SubResource("SnowMaterial")
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_night")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, -0.5, 0)
+mesh = SubResource("BoxMesh_ground")
+
+[node name="WorldDressing" type="Node3D" parent="."]
+script = ExtResource("8_world_dressing")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1, -12)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+position = Vector3(0, 0.65, 0)
+current = true
+
+[node name="InteractionRay" type="RayCast3D" parent="Player/Camera3D"]
+target_position = Vector3(0, -1.0, -3)
+enabled = true
+exclude_parent = true
+
+[node name="FlashlightModel" type="Node3D" parent="Player/Camera3D"]
+position = Vector3(0.34, -0.31, -0.68)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="VintageFlashlight" parent="Player/Camera3D/FlashlightModel" instance=ExtResource("9_flashlight_model")]
+
+[node name="FlashlightHead" type="Node3D" parent="Player/Camera3D/FlashlightModel"]
+position = Vector3(0, 0.105, 0.15)
+
+[node name="Flashlight" type="SpotLight3D" parent="Player/Camera3D/FlashlightModel/FlashlightHead"]
+rotation = Vector3(0, 3.141593, 0)
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 4.5
+light_volumetric_fog_energy = 2.0
+light_size = 0.1
+shadow_enabled = true
+spot_range = 24.0
+spot_angle = 34.0
+
+[node name="FootstepAudio" type="AudioStreamPlayer3D" parent="Player"]
+bus = "Effects"
+position = Vector3(0, -0.72, 0)
+max_distance = 20.0
+max_polyphony = 1
+
+[node name="Snowfall" type="GPUParticles3D" parent="."]
+position = Vector3(0, 17, 0)
+preprocess = 6.0
+draw_pass_1 = SubResource("SnowQuad")
+script = ExtResource("2_snowfall")
+
+[node name="HouseInteractions" type="Node" parent="."]
+script = ExtResource("10_house_interactions")
