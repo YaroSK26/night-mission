@@ -2556,7 +2556,7 @@ func _create_outdoor_details() -> void:
 	_add_snow_mound(Vector3(23.0, 0.0, -13.5), Vector3(2.3, 0.72, 1.8))
 	_add_snow_mound(Vector3(12.0, 0.0, 15.0), Vector3(2.5, 0.75, 2.0))
 	_add_snow_mound(Vector3(0.0, 0.0, 16.5), Vector3(2.1, 0.58, 1.6))
-	_add_snowman(Vector3(1.35, 0.0, -6.05))
+	_add_snowman(Vector3(1.65, 0.0, -3.25))
 	_add_frozen_pond(Vector3(7.7, 0.0, 9.8))
 	_add_outhouse(Vector3(-9.5, 0.0, 4.2))
 	_create_shovel_pickup()

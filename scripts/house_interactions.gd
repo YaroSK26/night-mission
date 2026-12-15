@@ -127,8 +127,7 @@ var inventory_slot_icons: Array[Control] = []
 var inventory_selection_label: Label
 var check_loaded_drops := false
 var phone_panel: PanelContainer
-var phone_viewport: SubViewport
-var phone_view: SubViewportContainer
+var phone_view: Panel
 var phone_time_label: Label
 var phone_label: Label
 var phone_reply_hint: Label
@@ -964,20 +963,11 @@ func _create_ui() -> void:
 	inventory_content.add_child(inventory_selection_label)
 	layer.add_child(inventory_panel)
 
-	var model_viewport := _create_phone_viewport()
-	phone_viewport = SubViewport.new()
-	phone_viewport.name = "PhoneScreenViewport"
-	phone_viewport.size = Vector2i(1024, 2048)
-	phone_viewport.size_2d_override = Vector2i(512, 1024)
-	phone_viewport.size_2d_override_stretch = true
-	phone_viewport.transparent_bg = true
-	phone_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	phone_viewport.disable_3d = true
-	model_viewport.add_child(phone_viewport)
-
+	_create_phone_view()
 	phone_panel = PanelContainer.new()
 	phone_panel.name = "PhonePanel"
-	phone_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	phone_panel.position = Vector2(18.0, 29.0)
+	phone_panel.size = Vector2(512.0, 1024.0)
 	var phone_screen_style := StyleBoxFlat.new()
 	phone_screen_style.bg_color = Color(0.035, 0.045, 0.055, 1.0)
 	phone_screen_style.border_color = Color(0.16, 0.2, 0.24, 1.0)
@@ -986,7 +976,7 @@ func _create_ui() -> void:
 	phone_panel.add_theme_stylebox_override("panel", phone_screen_style)
 	phone_panel.visible = false
 	phone_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	phone_viewport.add_child(phone_panel)
+	phone_view.add_child(phone_panel)
 	var phone_margin := MarginContainer.new()
 	phone_margin.add_theme_constant_override("margin_left", 18)
 	phone_margin.add_theme_constant_override("margin_top", 18)
@@ -994,7 +984,7 @@ func _create_ui() -> void:
 	phone_margin.add_theme_constant_override("margin_bottom", 18)
 	phone_panel.add_child(phone_margin)
 	var phone_body := VBoxContainer.new()
-	phone_body.add_theme_constant_override("separation", 22)
+	phone_body.add_theme_constant_override("separation", 16)
 	phone_margin.add_child(phone_body)
 	var phone_status := HBoxContainer.new()
 	phone_time_label = Label.new()
@@ -1039,8 +1029,7 @@ func _create_ui() -> void:
 	var phone_heading := Label.new()
 	phone_heading.text = "Messages"
 	phone_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	phone_heading.add_theme_font_override("font", UI_THEME.title_font())
-	phone_heading.add_theme_font_size_override("font_size", 24)
+	phone_heading.add_theme_font_size_override("font_size", 30)
 	phone_heading.add_theme_color_override("font_color", Color(0.9, 0.93, 0.96))
 	phone_body.add_child(phone_heading)
 	phone_empty_label = Label.new()
@@ -1068,20 +1057,18 @@ func _create_ui() -> void:
 	message_card_margin.add_child(message_content)
 	var message_sender := Label.new()
 	message_sender.text = "Dad"
-	message_sender.add_theme_font_override("font", UI_THEME.title_font())
 	message_sender.add_theme_font_size_override("font_size", 28)
 	message_sender.add_theme_color_override("font_color", Color(0.91, 0.8, 0.58))
 	message_content.add_child(message_sender)
 	phone_label = Label.new()
 	phone_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	phone_label.add_theme_font_override("font", UI_THEME.typewriter_font())
-	phone_label.add_theme_font_size_override("font_size", 24)
+	phone_label.add_theme_font_size_override("font_size", 28)
 	phone_label.add_theme_color_override("font_color", Color(0.9, 0.92, 0.94))
 	message_content.add_child(phone_label)
 	phone_dad_message_row = HBoxContainer.new()
 	phone_dad_message_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	phone_dad_message_row.alignment = BoxContainer.ALIGNMENT_BEGIN
-	phone_message_card.custom_minimum_size = Vector2(350.0, 0.0)
+	phone_message_card.custom_minimum_size = Vector2(464.0, 0.0)
 	phone_dad_message_row.add_child(phone_message_card)
 	phone_body.add_child(phone_dad_message_row)
 
@@ -1089,7 +1076,7 @@ func _create_ui() -> void:
 	phone_player_reply_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	phone_player_reply_row.alignment = BoxContainer.ALIGNMENT_END
 	phone_player_reply_card = PanelContainer.new()
-	phone_player_reply_card.custom_minimum_size = Vector2(350.0, 0.0)
+	phone_player_reply_card.custom_minimum_size = Vector2(440.0, 0.0)
 	var player_bubble_style := StyleBoxFlat.new()
 	player_bubble_style.bg_color = Color(0.17, 0.28, 0.36, 1.0)
 	player_bubble_style.set_corner_radius_all(12)
@@ -1102,8 +1089,7 @@ func _create_ui() -> void:
 	phone_player_reply_card.add_child(player_bubble_margin)
 	phone_player_reply_label = Label.new()
 	phone_player_reply_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	phone_player_reply_label.add_theme_font_override("font", UI_THEME.typewriter_font())
-	phone_player_reply_label.add_theme_font_size_override("font_size", 24)
+	phone_player_reply_label.add_theme_font_size_override("font_size", 28)
 	phone_player_reply_label.add_theme_color_override("font_color", Color(0.92, 0.95, 0.97))
 	player_bubble_margin.add_child(phone_player_reply_label)
 	phone_player_reply_row.add_child(phone_player_reply_card)
@@ -1113,7 +1099,7 @@ func _create_ui() -> void:
 	phone_dad_reply_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	phone_dad_reply_row.alignment = BoxContainer.ALIGNMENT_BEGIN
 	phone_dad_reply_card = PanelContainer.new()
-	phone_dad_reply_card.custom_minimum_size = Vector2(420.0, 0.0)
+	phone_dad_reply_card.custom_minimum_size = Vector2(472.0, 0.0)
 	var dad_bubble_style := StyleBoxFlat.new()
 	dad_bubble_style.bg_color = Color(0.12, 0.16, 0.2, 1.0)
 	dad_bubble_style.set_corner_radius_all(12)
@@ -1126,8 +1112,7 @@ func _create_ui() -> void:
 	phone_dad_reply_card.add_child(dad_bubble_margin)
 	phone_dad_reply_label = Label.new()
 	phone_dad_reply_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	phone_dad_reply_label.add_theme_font_override("font", UI_THEME.typewriter_font())
-	phone_dad_reply_label.add_theme_font_size_override("font_size", 24)
+	phone_dad_reply_label.add_theme_font_size_override("font_size", 28)
 	phone_dad_reply_label.add_theme_color_override("font_color", Color(0.86, 0.9, 0.93))
 	dad_bubble_margin.add_child(phone_dad_reply_label)
 	phone_dad_reply_row.add_child(phone_dad_reply_card)
@@ -1140,8 +1125,7 @@ func _create_ui() -> void:
 	scarf_card.add_theme_stylebox_override("panel", scarf_style)
 	var scarf_label := Label.new()
 	scarf_label.text = SCARF_SMS_TEXT
-	scarf_label.add_theme_font_override("font", UI_THEME.typewriter_font())
-	scarf_label.add_theme_font_size_override("font_size", 24)
+	scarf_label.add_theme_font_size_override("font_size", 28)
 	scarf_label.add_theme_color_override("font_color", Color(0.86, 0.9, 0.93))
 	scarf_card.add_child(scarf_label)
 	phone_scarf_message_row.add_child(scarf_card)
@@ -1150,21 +1134,18 @@ func _create_ui() -> void:
 
 	phone_reply_hint = Label.new()
 	phone_reply_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	phone_reply_hint.add_theme_font_override("font", UI_THEME.typewriter_font())
-	phone_reply_hint.add_theme_font_size_override("font_size", 24)
+	phone_reply_hint.add_theme_font_size_override("font_size", 30)
 	phone_reply_hint.add_theme_color_override("font_color", Color(0.9, 0.92, 0.88))
 	phone_reply_hint.custom_minimum_size = Vector2(0.0, 200.0)
 	phone_reply_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	phone_body.add_child(phone_reply_hint)
 	phone_call_status = Label.new()
-	phone_call_status.add_theme_font_override("font", UI_THEME.typewriter_font())
-	phone_call_status.add_theme_font_size_override("font_size", 21)
+	phone_call_status.add_theme_font_size_override("font_size", 25)
 	phone_call_status.add_theme_color_override("font_color", Color(0.88, 0.75, 0.56))
 	phone_call_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	phone_body.add_child(phone_call_status)
 	phone_player_reply_row.hide()
 	phone_dad_reply_row.hide()
-	_create_phone_view_model(model_viewport)
 
 	phone_notice = Label.new()
 	phone_notice.anchor_left = 0.7
@@ -1188,157 +1169,43 @@ func _create_ui() -> void:
 	add_child(phone_message_timer)
 	_refresh_phone_ui()
 
-func _create_phone_viewport() -> SubViewport:
-	# Render the phone separately so room geometry cannot clip it.
+func _create_phone_view() -> void:
+	# Draw the phone in the HUD so glyphs stay sharp at the window's resolution.
 	var layer := CanvasLayer.new()
 	layer.layer = 1
 	add_child(layer)
 
-	phone_view = SubViewportContainer.new()
+	phone_view = Panel.new()
 	phone_view.name = "PhoneView"
-	phone_view.stretch = true
+	phone_view.size = Vector2(548.0, 1082.0)
 	phone_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	phone_view.hide()
+	var case_style := StyleBoxFlat.new()
+	case_style.bg_color = Color("#10151b")
+	case_style.border_color = Color("#2a333d")
+	case_style.set_border_width_all(3)
+	case_style.set_corner_radius_all(62)
+	phone_view.add_theme_stylebox_override("panel", case_style)
 	layer.add_child(phone_view)
-	phone_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	phone_view.hide()
 
-	var model_viewport := SubViewport.new()
-	model_viewport.name = "PhoneModelViewport"
-	model_viewport.own_world_3d = true
-	model_viewport.transparent_bg = true
-	model_viewport.msaa_3d = Viewport.MSAA_4X
-	model_viewport.gui_disable_input = true
-	phone_view.add_child(model_viewport)
-	return model_viewport
+	var speaker := Panel.new()
+	speaker.position = Vector2(226.0, 12.0)
+	speaker.size = Vector2(96.0, 7.0)
+	speaker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var speaker_style := StyleBoxFlat.new()
+	speaker_style.bg_color = Color("#070a0e")
+	speaker_style.set_corner_radius_all(4)
+	speaker.add_theme_stylebox_override("panel", speaker_style)
+	phone_view.add_child(speaker)
 
-func _create_phone_view_model(model_viewport: SubViewport) -> void:
-	var camera := Camera3D.new()
-	var lighting := Environment.new()
-	lighting.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	lighting.ambient_light_color = Color(0.8, 0.87, 1.0)
-	lighting.ambient_light_energy = 0.85
-	camera.environment = lighting
-	model_viewport.add_child(camera)
-	camera.make_current()
+	get_viewport().size_changed.connect(_layout_phone)
+	_layout_phone()
 
-	var phone_model := Node3D.new()
-	phone_model.name = "HeldPhone"
-	phone_model.position = Vector3(0.15, -0.05, -0.52)
-	phone_model.scale = Vector3.ONE * 1.15
-	var body_material := StandardMaterial3D.new()
-	body_material.albedo_color = Color(0.045, 0.059, 0.073, 1.0)
-	body_material.roughness = 0.36
-	body_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var body := MeshInstance3D.new()
-	body.name = "PhoneBody"
-	body.mesh = _make_rounded_phone_mesh(Vector2(0.28, 0.56), 0.036, 0.035)
-	body.material_override = body_material
-	phone_model.add_child(body)
-
-	var bezel := MeshInstance3D.new()
-	bezel.name = "ScreenBezel"
-	bezel.mesh = _make_rounded_phone_mesh(Vector2(0.275, 0.554), 0.033, 0.008)
-	bezel.position.z = 0.016
-	var bezel_material := body_material.duplicate() as StandardMaterial3D
-	bezel_material.albedo_color = Color(0.013, 0.018, 0.024)
-	bezel.material_override = bezel_material
-	phone_model.add_child(bezel)
-
-	var screen_mesh := _make_rounded_phone_screen_mesh(Vector2(0.262, 0.528), 0.027)
-	var screen_material := StandardMaterial3D.new()
-	screen_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	screen_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	screen_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	screen_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-	screen_material.albedo_texture = phone_viewport.get_texture()
-	var screen := MeshInstance3D.new()
-	screen.name = "PhoneScreen"
-	screen.mesh = screen_mesh
-	screen.material_override = screen_material
-	screen.position.z = 0.021
-	phone_model.add_child(screen)
-	var speaker_mesh := BoxMesh.new()
-	speaker_mesh.size = Vector3(0.05, 0.004, 0.003)
-	var speaker := MeshInstance3D.new()
-	speaker.name = "PhoneSpeaker"
-	speaker.mesh = speaker_mesh
-	speaker.position = Vector3(0.0, 0.269, 0.023)
-	speaker.material_override = body_material
-	phone_model.add_child(speaker)
-	camera.add_child(phone_model)
-
-func _make_rounded_phone_mesh(size: Vector2, radius: float, depth: float) -> ArrayMesh:
-	var outline: PackedVector2Array = _make_phone_outline(size, radius)
-	var surface: SurfaceTool = SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var front_z: float = depth * 0.5
-	var back_z: float = -depth * 0.5
-	var front_center := Vector3(0.0, 0.0, front_z)
-	var back_center := Vector3(0.0, 0.0, back_z)
-	for point_index in range(outline.size()):
-		var next_index := (point_index + 1) % outline.size()
-		var point: Vector2 = outline[point_index]
-		var next_point: Vector2 = outline[next_index]
-		var front_point := Vector3(point.x, point.y, front_z)
-		var next_front_point := Vector3(next_point.x, next_point.y, front_z)
-		var back_point := Vector3(point.x, point.y, back_z)
-		var next_back_point := Vector3(next_point.x, next_point.y, back_z)
-		_add_phone_triangle(surface, front_center, front_point, next_front_point)
-		_add_phone_triangle(surface, back_center, next_back_point, back_point)
-		_add_phone_triangle(surface, front_point, next_back_point, next_front_point)
-		_add_phone_triangle(surface, front_point, back_point, next_back_point)
-	return surface.commit()
-
-func _make_rounded_phone_screen_mesh(size: Vector2, radius: float) -> ArrayMesh:
-	var outline: PackedVector2Array = _make_phone_outline(size, radius)
-	var surface: SurfaceTool = SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var center := Vector3.ZERO
-	for point_index in range(outline.size()):
-		var next_index := (point_index + 1) % outline.size()
-		var point: Vector2 = outline[point_index]
-		var next_point: Vector2 = outline[next_index]
-		var point_3d := Vector3(point.x, point.y, 0.0)
-		var next_3d := Vector3(next_point.x, next_point.y, 0.0)
-		_add_phone_screen_vertex(surface, center, Vector2(0.5, 0.5))
-		_add_phone_screen_vertex(surface, point_3d, _phone_uv(point, size))
-		_add_phone_screen_vertex(surface, next_3d, _phone_uv(next_point, size))
-	return surface.commit()
-
-func _make_phone_outline(size: Vector2, radius: float) -> PackedVector2Array:
-	var safe_radius: float = minf(maxf(radius, 0.0), minf(size.x, size.y) * 0.5)
-	var corner_centers: Array[Vector2] = [
-		Vector2(size.x * 0.5 - safe_radius, size.y * 0.5 - safe_radius),
-		Vector2(-size.x * 0.5 + safe_radius, size.y * 0.5 - safe_radius),
-		Vector2(-size.x * 0.5 + safe_radius, -size.y * 0.5 + safe_radius),
-		Vector2(size.x * 0.5 - safe_radius, -size.y * 0.5 + safe_radius)
-	]
-	var start_angles: Array[float] = [0.0, PI * 0.5, PI, PI * 1.5]
-	var outline := PackedVector2Array()
-	for corner_index in range(corner_centers.size()):
-		var corner_center: Vector2 = corner_centers[corner_index]
-		var start_angle: float = start_angles[corner_index]
-		for step_index in range(13):
-			var angle: float = start_angle + PI * 0.5 * float(step_index) / 12.0
-			outline.append(corner_center + Vector2(cos(angle), sin(angle)) * safe_radius)
-	return outline
-
-func _phone_uv(point: Vector2, size: Vector2) -> Vector2:
-	return Vector2(point.x / size.x + 0.5, 0.5 - point.y / size.y)
-
-func _add_phone_triangle(surface: SurfaceTool, point_a: Vector3, point_b: Vector3, point_c: Vector3) -> void:
-	var normal: Vector3 = (point_b - point_a).cross(point_c - point_a).normalized()
-	surface.set_normal(normal)
-	surface.add_vertex(point_a)
-	surface.set_normal(normal)
-	surface.add_vertex(point_b)
-	surface.set_normal(normal)
-	surface.add_vertex(point_c)
-
-func _add_phone_screen_vertex(surface: SurfaceTool, point: Vector3, uv: Vector2) -> void:
-	surface.set_normal(Vector3.BACK)
-	surface.set_uv(uv)
-	surface.add_vertex(point)
+func _layout_phone() -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var phone_scale := minf(viewport_size.y * 0.92 / phone_view.size.y, viewport_size.x * 0.92 / phone_view.size.x)
+	phone_view.scale = Vector2.ONE * phone_scale
+	phone_view.position = ((viewport_size - phone_view.size * phone_scale) * 0.5).round()
 
 func _make_panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -1515,8 +1382,6 @@ func _refresh_phone_ui() -> void:
 		phone_call_status.text = "%s  Call 112" % call_key
 	phone_view.visible = phone_panel.visible
 	_update_mission()
-	if phone_viewport:
-		phone_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if phone_panel.visible else SubViewport.UPDATE_DISABLED
 	if phone_notice:
 		var new_reply := dad_reply_received and not dad_reply_read and not dad_reply_notice_dismissed
 		var new_message := dad_message_received and not dad_message_read and not dad_message_notice_dismissed
